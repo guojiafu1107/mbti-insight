@@ -2,12 +2,12 @@
 
 import { useState } from 'react';
 import { questions, answerOptions } from '@/lib/questions';
+import { calculateMBTI } from '@/lib/mbtiCalculator';
 
 export default function TestPage() {
   const [currentQ, setCurrentQ] = useState(0);
   const [answers, setAnswers] = useState<number[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [error, setError] = useState('');
 
   const handleAnswer = async (score: number) => {
     const newAnswers = [...answers, score];
@@ -16,27 +16,17 @@ export default function TestPage() {
     if (currentQ < questions.length - 1) {
       setCurrentQ(currentQ + 1);
     } else {
-      // 最后一题，提交给API
+      // 最后一题，前端计算结果
       setIsSubmitting(true);
-      setError('');
       
-      try {
-        const res = await fetch('/api/submit-test', {
-          method: 'POST',
-          body: JSON.stringify({ answers: newAnswers }),
-          headers: { 'Content-Type': 'application/json' },
-        });
-        
-        if (!res.ok) {
-          throw new Error('提交失败，请重试');
-        }
-        
-        const data = await res.json();
-        window.location.href = `/result/${data.id}?type=${data.type}`;
-      } catch (err) {
-        setError(err instanceof Error ? err.message : '提交失败');
-        setIsSubmitting(false);
-      }
+      // 计算MBTI类型
+      const type = calculateMBTI(newAnswers);
+      
+      // 生成唯一ID（简化版）
+      const resultId = Date.now().toString(36) + Math.random().toString(36).substr(2);
+      
+      // 跳转到结果页
+      window.location.href = `/result/${resultId}?type=${type}`;
     }
   };
 
