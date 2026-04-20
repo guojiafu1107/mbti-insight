@@ -67,12 +67,6 @@ export default function TestPage() {
                 </h2>
               </div>
 
-              {error && (
-                <div className="mb-4 p-4 bg-red-50 text-red-700 rounded-lg">
-                  {error}
-                </div>
-              )}
-
               <div className="space-y-3">
                 {answerOptions.map((option) => (
                   <button
